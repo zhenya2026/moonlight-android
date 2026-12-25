@@ -1,0 +1,49 @@
+# Codemagic 打包配置（邮箱号攒批使用，别一改一打）
+# 底子：月光·阿西西（Axixi2233/moonlight-android），构建参数按其 README：
+# Android SDK 34、NDK 27.0.12077973、JDK 21，assembleNonRootDebug
+workflows:
+  sunshine-android-debug:
+    name: Sunshine Android Debug
+    instance_type: linux_x2
+    max_build_duration: 60
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: sunshine-custom
+          include: true
+          source: true
+    environment:
+      java: 21
+      vars:
+        ANDROID_SDK_ROOT: /usr/local/share/android-sdk
+    scripts:
+      - name: 初始化子模块并校验
+        script: |
+          set -euo pipefail
+          git submodule update --init --recursive
+          # 校验关键子模块非空，避免空目录编出残包
+          test -n "$(ls -A jni/moonlight-core/moonlight-common-c 2>/dev/null)" || { echo "子模块 moonlight-common-c 为空"; exit 1; }
+          test -s gradlew || { echo "gradlew 缺失或为空"; exit 1; }
+          chmod +x gradlew
+      - name: 安装 SDK 与 NDK
+        script: |
+          set -euo pipefail
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "ndk;27.0.12077973"
+      - name: 编译 debug 包
+        script: |
+          set -euo pipefail
+          ./gradlew -PincludeKishiHaptics=false -PincludeStereo3dAi=false :app:assembleNonRootDebug
+      - name: 校验产物
+        script: |
+          set -euo pipefail
+          ls -lh app/build/outputs/apk/nonRoot/debug/*.apk
+          for apk in app/build/outputs/apk/nonRoot/debug/*.apk; do
+            size=$(stat -c%s "$apk")
+            echo "$apk 大小: $size 字节"
+            test "$size" -gt 1000000 || { echo "APK 异常过小"; exit 1; }
+          done
+    artifacts:
+      - app/build/outputs/apk/nonRoot/debug/*.apk

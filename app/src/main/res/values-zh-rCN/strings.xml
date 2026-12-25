@@ -315,6 +315,11 @@
     <string name="fps_90">90 FPS</string>
     <string name="fps_120">120 FPS</string>
     <string name="resolution_1080p">1080p</string>
+    <string name="title_checkbox_gamepad_mode_lock">手柄模式锁定</string>
+    <string name="summary_checkbox_gamepad_mode_lock">虚拟手柄开启时，点击按键以外区域不会切换到键鼠模式</string>
+    <string name="resolution_fullscreen_2340">2340×1080（全屏铺满）</string>
+    <string name="resolution_fullscreen_1950">1950×900（全屏铺满）</string>
+    <string name="resolution_fullscreen_1560">1560×720（全屏铺满）</string>
     <string name="resolution_720p">720p</string>
     <string name="pacing_balanced">平衡</string>
     <string name="pacing_smoothness">优先视频流畅度（可能会显著增大延迟）</string>

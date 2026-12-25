@@ -398,6 +398,11 @@
     <string name="resolution_480p">480p</string>
     <string name="resolution_720p">720p</string>
     <string name="resolution_1080p">1080p</string>
+    <string name="title_checkbox_gamepad_mode_lock">Gamepad mode lock</string>
+    <string name="summary_checkbox_gamepad_mode_lock">When the on-screen gamepad is shown, tapping outside its buttons will not switch to mouse/keyboard mode</string>
+    <string name="resolution_fullscreen_2340">2340×1080 (Full-screen fill)</string>
+    <string name="resolution_fullscreen_1950">1950×900 (Full-screen fill)</string>
+    <string name="resolution_fullscreen_1560">1560×720 (Full-screen fill)</string>
     <string name="resolution_1440p">1440p</string>
     <string name="resolution_4k">4K</string>
 

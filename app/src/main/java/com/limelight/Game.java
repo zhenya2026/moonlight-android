@@ -3935,6 +3935,11 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                     // Ignore presses when the virtual controller is being configured
                     return true;
                 }
+                // 手柄模式锁定：虚拟手柄开启时，点击按键以外区域不切换到键鼠模式，直接吞掉背景手指触摸
+                if (prefConfig.onscreenController && prefConfig.gamepadModeLock) {
+                    return true;
+                }
+
                 //禁用鼠标
                 if(disableMouseModel){
                     return true;

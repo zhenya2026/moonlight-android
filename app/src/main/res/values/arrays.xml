@@ -20,6 +20,9 @@
         <item>@string/resolution_1080p</item>
         <item>@string/resolution_1440p</item>
         <item>@string/resolution_4k</item>
+        <item>@string/resolution_fullscreen_2340</item>
+        <item>@string/resolution_fullscreen_1950</item>
+        <item>@string/resolution_fullscreen_1560</item>
     </string-array>
 
     <!-- Keep this in sync with PreferenceConfiguration.isNativeResolution()! -->
@@ -30,6 +33,9 @@
         <item>1920x1080</item>
         <item>2560x1440</item>
         <item>3840x2160</item>
+        <item>2340x1080</item>
+        <item>1950x900</item>
+        <item>1560x720</item>
     </string-array>
 
     <string-array name="fps_names">

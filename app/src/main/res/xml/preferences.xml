@@ -349,6 +349,13 @@
             android:summary="@string/summary_checkbox_show_onscreen_controls"
             android:title="@string/title_checkbox_show_onscreen_controls" />
 
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="checkbox_show_onscreen_controls"
+            android:key="checkbox_gamepad_mode_lock"
+            android:summary="@string/summary_checkbox_gamepad_mode_lock"
+            android:title="@string/title_checkbox_gamepad_mode_lock" />
+
         <ListPreference
             android:key="gamepad_axi_list"
             android:title="默认布局方案"

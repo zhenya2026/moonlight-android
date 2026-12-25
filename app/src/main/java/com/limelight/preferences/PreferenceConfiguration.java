@@ -141,6 +141,8 @@ public class PreferenceConfiguration {
     public static final String USBIP_MODE_PREF_STRING = "checkbox_usbip_mode";
     private static final String VIDEO_FORMAT_PREF_STRING = "video_format";
     private static final String ONSCREEN_CONTROLLER_PREF_STRING = "checkbox_show_onscreen_controls";
+    // 手柄模式锁定开关（默认开）：点按键外区域不切键鼠
+    private static final String GAMEPAD_MODE_LOCK_PREF_STRING = "checkbox_gamepad_mode_lock";
     private static final String ONLY_L3_R3_PREF_STRING = "checkbox_only_show_L3R3";
     private static final String SHOW_GUIDE_BUTTON_PREF_STRING = "checkbox_show_guide_button";
     private static final String LEGACY_DISABLE_FRAME_DROP_PREF_STRING = "checkbox_disable_frame_drop";
@@ -288,6 +290,7 @@ public class PreferenceConfiguration {
     public boolean smallIconMode, multiController, usbDriver, flipFaceButtons;
     public boolean usbIpMode;
     public boolean onscreenController;
+    public boolean gamepadModeLock;
     public boolean onlyL3R3;
     public boolean showGuideButton;
     public boolean enableHdr;
@@ -566,7 +569,14 @@ public class PreferenceConfiguration {
         else if (width == 2560 && height == 1440) {
             return false;
         }
+
         else if (width == 3840 && height == 2160) {
+            return false;
+        }
+        // 全屏铺满预设（19.5:9 手机比例）不是原生分辨率选项
+        else if ((width == 2340 && height == 1080) ||
+                 (width == 1950 && height == 900) ||
+                 (width == 1560 && height == 720)) {
             return false;
         }
 
@@ -1084,6 +1094,7 @@ public class PreferenceConfiguration {
         config.usbDriver = prefs.getBoolean(USB_DRIVER_PREF_SRING, DEFAULT_USB_DRIVER);
         config.usbIpMode = prefs.getBoolean(USBIP_MODE_PREF_STRING, false);
         config.onscreenController = prefs.getBoolean(ONSCREEN_CONTROLLER_PREF_STRING, ONSCREEN_CONTROLLER_DEFAULT);
+        config.gamepadModeLock = prefs.getBoolean(GAMEPAD_MODE_LOCK_PREF_STRING, true);
         config.onlyL3R3 = prefs.getBoolean(ONLY_L3_R3_PREF_STRING, ONLY_L3_R3_DEFAULT);
         config.showGuideButton = prefs.getBoolean(SHOW_GUIDE_BUTTON_PREF_STRING, SHOW_GUIDE_BUTTON_DEFAULT);
         config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR) && !isShieldAtvFirmwareWithBrokenHdr();
