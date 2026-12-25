@@ -22,8 +22,18 @@ workflows:
         script: |
           set -euo pipefail
           git submodule update --init --recursive
+          # 子模块真实路径见 .gitmodules：app/src/main/jni/moonlight-core/moonlight-common-c
+          # （此前校验误写 jni/... 少了 app/src/main 前缀，导致误报为空）
+          SUB="app/src/main/jni/moonlight-core/moonlight-common-c"
+          if [ -z "$(ls -A "$SUB" 2>/dev/null)" ]; then
+            echo "子模块为空，兜底克隆公开仓库 Axixi2233/moonlight-common-c"
+            git clone --depth 1 https://github.com/Axixi2233/moonlight-common-c.git "$SUB.tmp"
+            mv "$SUB.tmp"/* "$SUB.tmp"/.[!.]* "$SUB"/ 2>/dev/null || mv "$SUB.tmp"/* "$SUB"/
+            rm -rf "$SUB.tmp"
+          fi
           # 校验关键子模块非空，避免空目录编出残包
-          test -n "$(ls -A jni/moonlight-core/moonlight-common-c 2>/dev/null)" || { echo "子模块 moonlight-common-c 为空"; exit 1; }
+          test -n "$(ls -A "$SUB" 2>/dev/null)" || { echo "子模块 moonlight-common-c 为空"; exit 1; }
+          echo "子模块 moonlight-common-c 就绪: $(ls "$SUB" | head -3 | tr '\n' ' ')"
           test -s gradlew || { echo "gradlew 缺失或为空"; exit 1; }
           chmod +x gradlew
       - name: 安装 SDK 与 NDK
