@@ -1,11 +1,12 @@
 # Codemagic 打包配置（邮箱号攒批使用，别一改一打）
 # 底子：月光·阿西西（Axixi2233/moonlight-android），构建参数按其 README：
 # Android SDK 34、NDK 27.0.12077973、JDK 21，assembleNonRootDebug
+# 注意：免费额度只有 Mac mini M2 实例，linux 实例不在免费计划内，
+# 用 linux/linux_x2 会报 instance type not available with the current billing plan
 workflows:
   sunshine-android-debug:
     name: Sunshine Android Debug
-    # 免费计划只能用默认 linux 实例，linux_x2 会报 instance type not available
-    instance_type: linux
+    instance_type: mac_mini_m2
     max_build_duration: 60
     triggering:
       events:
@@ -16,8 +17,6 @@ workflows:
           source: true
     environment:
       java: 21
-      vars:
-        ANDROID_SDK_ROOT: /usr/local/share/android-sdk
     scripts:
       - name: 初始化子模块并校验
         script: |
@@ -30,19 +29,37 @@ workflows:
       - name: 安装 SDK 与 NDK
         script: |
           set -euo pipefail
-          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager")"
+          # macOS 上优先用 java_home 选 JDK 21，选不到则用 Codemagic environment.java 的设置
+          if /usr/libexec/java_home -v 21 >/dev/null 2>&1; then
+            export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          fi
+          java -version
+          # ANDROID_SDK_ROOT 由 Codemagic 内置导出，勿写死 Linux 路径；探测不到再退回 mac 默认位置
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            for p in "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "$SDK_ROOT/tools/bin/sdkmanager"; do
+              if [ -x "$p" ]; then SDKMANAGER="$p"; break; fi
+            done
+          fi
+          test -n "$SDKMANAGER" && test -x "$SDKMANAGER" || { echo "找不到 sdkmanager，SDK_ROOT=$SDK_ROOT"; exit 1; }
+          echo "SDK_ROOT=$SDK_ROOT SDKMANAGER=$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "platforms;android-34" "ndk;27.0.12077973"
       - name: 编译 debug 包
         script: |
           set -euo pipefail
+          if /usr/libexec/java_home -v 21 >/dev/null 2>&1; then
+            export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          fi
           ./gradlew -PincludeKishiHaptics=false -PincludeStereo3dAi=false :app:assembleNonRootDebug
       - name: 校验产物
         script: |
           set -euo pipefail
           ls -lh app/build/outputs/apk/nonRoot/debug/*.apk
           for apk in app/build/outputs/apk/nonRoot/debug/*.apk; do
-            size=$(stat -c%s "$apk")
+            # BSD stat 无 -c%s，用 wc -c 兼容 macOS
+            size=$(wc -c < "$apk" | tr -d ' ')
             echo "$apk 大小: $size 字节"
             test "$size" -gt 1000000 || { echo "APK 异常过小"; exit 1; }
           done
