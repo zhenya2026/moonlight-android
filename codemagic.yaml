@@ -4,7 +4,8 @@
 workflows:
   sunshine-android-debug:
     name: Sunshine Android Debug
-    instance_type: linux_x2
+    # 免费计划只能用默认 linux 实例，linux_x2 会报 instance type not available
+    instance_type: linux
     max_build_duration: 60
     triggering:
       events:
